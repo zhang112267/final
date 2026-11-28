@@ -379,15 +379,21 @@
                             怕明天滑手機忘記回來打卡導致連續天數歸零？一鍵將「每日 21:00 打卡提醒」加入你的手機行事曆，讓系統準時提醒你！
                         </p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                            <button onclick="downloadCalendarICS()"
+                            <button onclick="openGoogleCalendarReminder()"
                                 class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer shadow-sm">
                                 <span>📅</span>
-                                <span>每日 21:00 手機行事曆提醒</span>
+                                <span>開啟 Google 行事曆提醒</span>
                             </button>
                             <button onclick="copyProgressLink()"
                                 class="flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-300 font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer">
                                 <span>🔗</span>
                                 <span>複製專屬回訪書籤 / 進度連結</span>
+                            </button>
+                        </div>
+                        <div class="text-right">
+                            <button onclick="downloadCalendarICS()"
+                                class="text-[11px] text-slate-400 hover:text-slate-600 underline cursor-pointer">
+                                使用 iPhone 內建行事曆？點此下載 .ics 提醒檔
                             </button>
                         </div>
                     </div>
@@ -1269,7 +1275,27 @@
             renderApp();
         }
 
-        // 一鍵下載每日 21:00 手機行事曆提醒 (.ics 檔案)
+        // 直接開啟 Google 日曆新增「每日 21:00 重複 5 天」提醒（免下載檔案）
+        function openGoogleCalendarReminder() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+
+            // 設定今天晚上 21:00 ~ 21:15
+            const startStr = `${year}${month}${day}T210000`;
+            const endStr = `${year}${month}${day}T211500`;
+
+            const title = encodeURIComponent("🔥 FOMO 5天微挑戰打卡提醒！");
+            const details = encodeURIComponent(`別讓連續紀錄歸零！花 15 分鐘完成「${appState.goal}」，並點此網址回來打卡：\n${window.location.href}`);
+            const recur = encodeURIComponent("RRULE:FREQ=DAILY;COUNT=5");
+
+            const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${endStr}&details=${details}&recur=${recur}`;
+
+            window.open(googleCalUrl, "_blank", "noopener,noreferrer");
+            showToast("📅 已開啟 Google 日曆！請點擊右上角「儲存」完成提醒設定", "success");
+        }// 一鍵下載每日 21:00 手機行事曆提醒 (.ics 檔案)
+        // 直接自動開啟 Apple 行事曆（iPhone / Mac 專用，免下載檔案）
         function downloadCalendarICS() {
             const now = new Date();
             const year = now.getFullYear();
@@ -1287,7 +1313,7 @@
                 `DTEND:${dtEnd}`,
                 "RRULE:FREQ=DAILY;COUNT=5",
                 "SUMMARY:🔥 FOMO 5天微挑戰打卡提醒！",
-                `DESCRIPTION:別讓連續紀錄歸零！花 15 分鐘完成「${appState.goal}」，並回到實驗網站打卡！`,
+                `DESCRIPTION:別讓連續紀錄歸零！花 15 分鐘完成「${appState.goal}」，並回到實驗網站打卡：${window.location.href}`,
                 "BEGIN:VALARM",
                 "TRIGGER:-PT0M",
                 "ACTION:DISPLAY",
@@ -1297,17 +1323,11 @@
                 "END:VCALENDAR"
             ].join("\r\n");
 
-            const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "FOMO_5Day_Challenge_Reminder.ics";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+            // 使用 Data URI 直接導向（不設 download 屬性），iOS Safari 就會直接自動開啟 Apple 行事曆 App
+            const dataUri = "data:text/calendar;charset=utf-8," + encodeURIComponent(icsContent);
+            window.location.href = dataUri;
 
-            showToast("📅 已下載行事曆提醒檔！開啟即可設定每日 21:00 自動通知", "success");
+            showToast("🍎 正在自動開啟 Apple 行事曆！請點右上角「加入」完成提醒", "success");
         }
 
         // 複製專屬進度網址（符合 iframe 環境相容的 execCommand 備援）
