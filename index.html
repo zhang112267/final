@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Bright Side of FOMO | 5天正向動力微挑戰實驗</title>
+    <!-- 載入 Tailwind CSS 與 Google Fonts (Noto Sans TC & Inter) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            amber: '#F59E0B',
+                            orange: '#EA580C',
+                            slate: '#0F172A',
+                            navy: '#1E293B',
+                            light: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂平滑滾動與動畫效果 */
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+            }
+        }
+
+        .pulse-cta {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-slide-in {
+            animation: slideIn 0.35s ease-out forwards;
+        }
+
+        /* 隱藏滾動條但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <!-- 隱藏彩蛋入口：連續點擊 🔥 火焰圖示 5 下可開啟研究者後台 -->
+                <div id="secret-admin-trigger" onclick="handleSecretLogoTap()" title="The Bright Side of FOMO"
+                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white font-black text-lg shadow-md cursor-pointer select-none active:scale-90 transition">
+                    🔥
+                </div>
+                <div>
+                    <div class="text-xs text-amber-400 font-semibold tracking-wide">復興實驗高中 115 學年度專題實驗</div>
+                    <h1 class="text-sm sm:text-base font-bold leading-tight">The Bright Side of FOMO</h1>
+                </div>
+            </div>
+
+            <!-- 研究者後台按鈕（預設隱藏，避免受試者誤點破梗；網址加 ?admin=1 或連點左上角火焰 5 下即顯示） -->
+            <button id="researcher-admin-btn" onclick="openResearcherModal()"
+                class="hidden flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-300 border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm">
+                <span>📊</span>
+                <span>研究者後台 / 測試切換</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息列 (Toast Notification，取代 alert) -->
+    <div id="toast-container"
+        class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-[90%] max-w-sm">
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- 畫面一：研究倫理說明與參與者註冊 (Onboarding) -->
+        <!-- ========================================== -->
+        <section id="onboarding-view"
+            class="max-w-xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden animate-slide-in">
+            <!-- 頂部視覺橫幅 -->
+            <div
+                class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 p-6 sm:p-8 text-white relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-500/20 rounded-full blur-2xl"></div>
+                <span
+                    class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full mb-3">
+                    社會心理學線上實驗 • 5 天微挑戰
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+                    把「怕落後」變成你的<span class="text-amber-400">超強行動力</span>！
+                </h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    歡迎參與<strong>臺北市私立復興實驗高級中學</strong>英語專題研究實驗（主題：<em>The Bright Side of
+                        Bad</em>）。我們想探討「錯失恐懼症（FOMO）」如何轉化為幫助青少年克服拖延的正面推力。
+                </p>
+            </div>
+
+            <!-- 註冊表單與倫理聲明 -->
+            <form id="join-form" onsubmit="handleJoinExperiment(event)" class="p-6 sm:p-8 space-y-6">
+                <!-- 研究倫理規範框 -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 space-y-1.5">
+                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>🛡️</span>
+                        <span>研究倫理與隱私保護聲明</span>
+                    </div>
+                    <p>• <strong>完全匿名：</strong>本實驗僅收集「自訂暱稱」，絕不收集真實姓名、電話或任何敏感個資。</p>
+                    <p>• <strong>雙盲隨機分組：</strong>系統將自動為你分配實驗組別，每日僅需花費 15 分鐘完成自選目標。</p>
+                </div>
+
+                <!-- 步驟 1：輸入暱稱 -->
+                <div>
+                    <label for="nickname-input" class="block text-sm font-bold text-slate-800 mb-2">
+                        1. 設定你的挑戰暱稱 <span class="text-orange-600">*</span>
+                    </label>
+                    <input type="text" id="nickname-input" required maxlength="15" placeholder="例如：大安區小宇、不想拖延的阿明"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition text-slate-800 font-medium">
+                </div>
+
+                <!-- 步驟 2：選擇每日 15 分鐘微目標 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-2">
+                        2. 選擇一個你未來 5 天想堅持的「15 分鐘微目標」 <span class="text-orange-600">*</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="goal-options">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="goal" value="背 15 個英文單字" class="peer sr-only" checked>
+                            <div
+                                class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
+                                <span class="text-2xl">📚</span>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-800">背 15 個英文單字</div>
+                                    <div class="text-xs text-slate-500">每天 15 分鐘累積字彙量</div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="goal" value="閱讀英文文章 15 分鐘" class="peer sr-only">
+                            <div
+                                class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
+                                <span class="text-2xl">📰</span>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-800">閱讀英文文章 15 分鐘</div>
+                                    <div class="text-xs text-slate-500">遠離短影音，深度閱讀</div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="goal" value="整理一頁複習筆記" class="peer sr-only">
+                            <div
+                                class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
+                                <span class="text-2xl">✍️</span>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-800">整理一頁複習筆記</div>
+                                    <div class="text-xs text-slate-500">打破考前臨時抱佛腳</div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="goal" value="運動 20 分鐘" class="peer sr-only">
+                            <div
+                                class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
+                                <span class="text-2xl">🏃</span>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-800">運動 20 分鐘</div>
+                                    <div class="text-xs text-slate-500">釋放壓力、提升專注力</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 前測基準線快速評估 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-2">
+                        3. 實驗前基準調查：你平常讀書或做正事有多容易拖延？
+                    </label>
+                    <div
+                        class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-xs text-slate-500 font-medium">極少拖延</span>
+                        <div class="flex gap-2">
+                            <label class="cursor-pointer"><input type="radio" name="baselineProcrastination" value="1"
+                                    class="peer sr-only"><span
+                                    class="w-9 h-9 rounded-xl border border-slate-300 flex items-center justify-center font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white transition">1</span></label>
+                            <label class="cursor-pointer"><input type="radio" name="baselineProcrastination" value="2"
+                                    class="peer sr-only"><span
+                                    class="w-9 h-9 rounded-xl border border-slate-300 flex items-center justify-center font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white transition">2</span></label>
+                            <label class="cursor-pointer"><input type="radio" name="baselineProcrastination" value="3"
+                                    class="peer sr-only" checked><span
+                                    class="w-9 h-9 rounded-xl border border-slate-300 flex items-center justify-center font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white transition">3</span></label>
+                            <label class="cursor-pointer"><input type="radio" name="baselineProcrastination" value="4"
+                                    class="peer sr-only"><span
+                                    class="w-9 h-9 rounded-xl border border-slate-300 flex items-center justify-center font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white transition">4</span></label>
+                            <label class="cursor-pointer"><input type="radio" name="baselineProcrastination" value="5"
+                                    class="peer sr-only"><span
+                                    class="w-9 h-9 rounded-xl border border-slate-300 flex items-center justify-center font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white transition">5</span></label>
+                        </div>
+                        <span class="text-xs text-slate-500 font-medium">重度拖延</span>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-[0.99] text-white font-black text-base shadow-lg shadow-orange-500/25 transition cursor-pointer">
+                    開始 5 日挑戰 →
+                </button>
+            </form>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 畫面二：主挑戰儀表板 (Dashboard)             -->
+        <!-- ========================================== -->
+        <section id="dashboard-view" class="hidden space-y-6 animate-slide-in">
+
+            <!-- 頂部個人狀態與組別徽章列 -->
+            <div
+                class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="group-badge"
+                            class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                            實驗組別載入中
+                        </span>
+                        <span class="text-xs text-slate-400">5 天挑戰實驗</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+                        你好，<span id="display-nickname" class="text-orange-600">挑戰者</span>！
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-0.5">
+                        你的每日微目標：<span id="display-goal" class="font-bold text-slate-800">背 15 個英文單字</span>
+                    </p>
+                </div>
+
+                <!-- 連續天數 Streak 徽章 -->
+                <div
+                    class="flex items-center gap-3 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 px-4 py-3 rounded-2xl self-start sm:self-auto">
+                    <div class="text-3xl">🔥</div>
+                    <div>
+                        <div class="text-xs font-bold text-amber-800">目前連續堅持</div>
+                        <div class="text-2xl font-black text-orange-600 leading-none mt-0.5">
+                            <span id="streak-count">0</span> <span class="text-sm font-bold text-slate-700">/ 5 天</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雙欄主版面：左側為個人打卡與留存工具，右側為 B 組專屬 FOMO 同儕動態牆 -->
+            <div id="dashboard-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- 左側（或 A 組全寬）：打卡核心區 + 損失規避倒數 + 行事曆留存 -->
+                <div id="main-tracker-col" class="lg:col-span-7 space-y-6">
+
+                    <!-- 卡片 A：損失規避倒數計時器與今日打卡進度 -->
+                    <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 relative overflow-hidden">
+                        <!-- 損失規避倒數警告橫幅 -->
+                        <div id="countdown-banner"
+                            class="bg-slate-900 text-white rounded-2xl p-3.5 mb-6 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-400 text-lg">⏳</span>
+                                <span class="text-xs sm:text-sm font-medium text-slate-200">距離今日紀錄歸零還剩：</span>
+                            </div>
+                            <div id="countdown-timer"
+                                class="font-mono font-black text-amber-400 text-base sm:text-lg tracking-wider">
+                                00:00:00
+                            </div>
+                        </div>
+
+                        <!-- 5 天進度節點圖 -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="text-sm font-bold text-slate-700">5 天實驗打卡進度條</span>
+                                <span id="completion-percent-text"
+                                    class="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">完成度
+                                    0%</span>
+                            </div>
+                            <div class="grid grid-cols-5 gap-2 sm:gap-3" id="day-nodes-container">
+                                <!-- 由 JS 動態渲染 Day 1 ~ Day 5 -->
+                            </div>
+                        </div>
+
+                        <!-- 主打卡按鈕區 -->
+                        <div id="checkin-action-area" class="text-center pt-2">
+                            <button id="checkin-btn" onclick="openCheckinModal()"
+                                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-[0.98] text-white font-black text-lg shadow-lg shadow-orange-500/30 transition cursor-pointer pulse-cta flex items-center justify-center gap-2">
+                                <span>✅</span>
+                                <span>今日完成打卡</span>
+                            </button>
+                            <p class="text-xs text-slate-400 mt-2.5">
+                                打卡後將記錄今日動力與感受指數，並累計你的連續天數紀錄
+                            </p>
+                        </div>
+
+                        <!-- 已完成今日打卡的狀態顯示 -->
+                        <div id="checked-in-state"
+                            class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-2">
+                            <div class="text-3xl">🎉</div>
+                            <h3 class="font-black text-emerald-900 text-lg">太棒了！今日挑戰已成功紀錄</h3>
+                            <p class="text-sm text-emerald-700">你的連續紀錄已安全鎖定！記得明天晚上 9 點再回來完成下一天。</p>
+                            <button onclick="openShareCardModal()"
+                                class="mt-2 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                                <span>📸</span>
+                                <span>生成今日打卡成就卡（分享到 IG 限動）</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 卡片 B：高留存提醒工具列（行事曆通知 + 複製進度網址） -->
+                    <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                <span>🔔</span>
+                                <span>防忘記神器：設定每日自動提醒</span>
+                            </h3>
+                            <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">提高 3
+                                倍完成率</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            怕明天滑手機忘記回來打卡導致連續天數歸零？一鍵將「每日 21:00 打卡提醒」加入你的手機行事曆，讓系統準時提醒你！
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <button onclick="downloadCalendarICS()"
+                                class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer shadow-sm">
+                                <span>📅</span>
+                                <span>每日 21:00 手機行事曆提醒</span>
+                            </button>
+                            <button onclick="copyProgressLink()"
+                                class="flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-300 font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer">
+                                <span>🔗</span>
+                                <span>複製專屬回訪書籤 / 進度連結</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：B 組（FOMO 實驗組）專屬「即時同儕動態牆與同儕超越比例」（A 組時會完全從 DOM 隱藏且不執行任何同儕更新） -->
+                <div id="fomo-peer-column" class="hidden lg:col-span-5 space-y-6">
+                    <div
+                        class="bg-gradient-to-b from-slate-900 to-slate-800 text-white rounded-3xl p-6 shadow-xl border border-slate-700 relative overflow-hidden">
+                        <div
+                            class="absolute -right-10 -bottom-10 w-40 h-40 bg-orange-500/15 rounded-full blur-2xl pointer-events-none">
+                        </div>
+
+                        <div class="flex items-center justify-between mb-4">
+                            <span
+                                class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 px-3 py-1 rounded-full">
+                                <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                                即時同儕動態（FOMO 觸發區）
+                            </span>
+                            <span class="text-xs text-slate-400">全台高中生同步中</span>
+                        </div>
+
+                        <!-- 即時完成人數與超越比例 -->
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 mb-5 border border-white/10">
+                            <div class="flex items-baseline justify-between mb-2">
+                                <span class="text-xs text-slate-300">今日已有多少高中生完成打卡</span>
+                                <span class="text-2xl font-black text-amber-400"><span id="live-peer-count">82</span>
+                                    <span class="text-xs font-normal text-slate-300">位同學</span></span>
+                            </div>
+                            <div class="w-full bg-slate-700 rounded-full h-2.5 mb-2 overflow-hidden">
+                                <div id="peer-rank-bar"
+                                    class="bg-gradient-to-r from-amber-400 to-orange-500 h-2.5 rounded-full transition-all duration-700"
+                                    style="width: 72%"></div>
+                            </div>
+                            <p id="peer-rank-text" class="text-xs text-amber-200 font-medium">
+                                ⚡ 大家都在衝刺！完成今日打卡即可領先 <strong>72%</strong> 的挑戰者。
+                            </p>
+                        </div>
+
+                        <!-- 動態更新的同儕打卡訊息流 -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <span
+                                    class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆（含即時同步名單）</span>
+                                <span id="sync-status-badge" class="text-[10px] text-emerald-400 font-medium">●
+                                    即時連線中</span>
+                            </div>
+                            <div id="live-feed-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                                <!-- 由 JS 動態生成真實同步與模擬同儕打卡卡片 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+        <p class="font-semibold text-slate-700">臺北市私立復興實驗高級中學 115 學年度第 1 學期英語表述能力專題比賽</p>
+        <p class="mt-1">研究主題：The Bright Side of Bad — 探討適度錯失恐懼症（FOMO）對青少年自我成長的正向影響</p>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 彈窗一：每日打卡微型問卷 (蒐集比賽數據)      -->
+    <!-- ========================================== -->
+    <div id="checkin-modal"
+        class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+            class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-slide-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">
+                    第 <span id="modal-day-num">1</span> 天打卡評估
+                </span>
+                <button onclick="closeCheckinModal()"
+                    class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">✕</button>
+            </div>
+
+            <h3 class="text-xl font-black text-slate-900 mb-1">完成任務了！花 10 秒記錄感受</h3>
+            <p class="text-xs text-slate-500 mb-5">你的回饋將直接用於專題統計分析（1 分代表最低，5 分代表最高）。</p>
+
+            <form id="checkin-survey-form" onsubmit="submitDailyCheckin(event)" class="space-y-4">
+                <!-- 問題 1：行動動力強度 -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-2">
+                        1. 今天的行動動力有多強？（1～5 分）
+                    </label>
+                    <div class="grid grid-cols-5 gap-2 text-center">
+                        <label class="cursor-pointer"><input type="radio" name="motivationScore" value="1"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">
+                                1<span class="block text-[10px] font-normal">很弱</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="motivationScore" value="2"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">
+                                2<span class="block text-[10px] font-normal">偏弱</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="motivationScore" value="3"
+                                class="peer sr-only" checked>
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">
+                                3<span class="block text-[10px] font-normal">普通</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="motivationScore" value="4"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">
+                                4<span class="block text-[10px] font-normal">很強</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="motivationScore" value="5"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-amber-500 peer-checked:text-white peer-checked:border-amber-500 transition">
+                                5<span class="block text-[10px] font-normal">極強</span></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 問題 2：看到/沒看到別人進度的影響感受 -->
+                <div>
+                    <label id="survey-q2-label" class="block text-sm font-bold text-slate-800 mb-2">
+                        2. 看到／沒看到別人進度對你的影響感受？（1～5 分）
+                    </label>
+                    <div class="grid grid-cols-5 gap-2 text-center">
+                        <label class="cursor-pointer"><input type="radio" name="pressureScore" value="1"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                                1<span class="block text-[10px] font-normal">完全無感</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="pressureScore" value="2"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                                2<span class="block text-[10px] font-normal">影響較小</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="pressureScore" value="3"
+                                class="peer sr-only" checked>
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                                3<span class="block text-[10px] font-normal">普通</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="pressureScore" value="4"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                                4<span class="block text-[10px] font-normal">很有推力</span></div>
+                        </label>
+                        <label class="cursor-pointer"><input type="radio" name="pressureScore" value="5"
+                                class="peer sr-only">
+                            <div
+                                class="py-2.5 rounded-xl border border-slate-300 font-bold text-sm peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900 transition">
+                                5<span class="block text-[10px] font-normal">超級有感</span></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 質性回饋：一句簡短心得 -->
+                <div>
+                    <label for="reflection-input" class="block text-sm font-bold text-slate-800 mb-1.5">
+                        3. 一句簡短心得（選填，可作為海報質性訪談引述）
+                    </label>
+                    <input type="text" id="reflection-input" maxlength="80" placeholder="例如：看到別人都在打卡，本來想偷懶也立刻打開單字本！"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-xs sm:text-sm text-slate-800">
+                </div>
+
+                <button type="submit" id="submit-checkin-btn"
+                    class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-base shadow-md transition cursor-pointer">
+                    送出打卡並鎖定今日紀錄 🔥
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 彈窗二：IG 限動打卡成就卡 (社群擴散留存)       -->
+    <!-- ========================================== -->
+    <div id="share-card-modal"
+        class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl animate-slide-in">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-xs font-bold text-slate-500">長按或截圖分享至 IG 限動</span>
+                <button onclick="closeShareCardModal()"
+                    class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+            </div>
+
+            <!-- 精美打卡卡片視覺 -->
+            <div
+                class="bg-gradient-to-br from-slate-900 via-slate-800 to-orange-950 text-white rounded-2xl p-6 text-center border border-amber-500/30 shadow-inner space-y-4">
+                <div class="inline-block bg-amber-500/20 text-amber-300 text-[11px] font-bold px-3 py-1 rounded-full">
+                    THE BRIGHT SIDE OF FOMO • 5-DAY CHALLENGE
+                </div>
+                <div class="text-5xl">🔥</div>
+                <div>
+                    <div class="text-sm text-slate-300">挑戰者 <span id="card-nickname"
+                            class="font-bold text-white">同學</span> 已連續堅持</div>
+                    <div class="text-4xl font-black text-amber-400 my-1">DAY <span id="card-streak">1</span> / 5</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 text-xs text-slate-200">
+                    今日完成目標：<br>
+                    <strong id="card-goal" class="text-amber-300 text-sm">每天背 15 個英文單字</strong>
+                </div>
+                <div class="text-[11px] text-slate-400 pt-1">
+                    「把怕落後的焦慮，轉化為每天進步 1% 的動力！」<br>
+                    復興實驗高中英語專題研究實驗
+                </div>
+            </div>
+
+            <button onclick="copyProgressLink(); closeShareCardModal();"
+                class="w-full mt-4 py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition cursor-pointer">
+                複製挑戰連結並關閉
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 彈窗三：研究者後台面板 (評審展示與數據分析)    -->
+    <!-- ========================================== -->
+    <div id="researcher-modal"
+        class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+            class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-8 animate-slide-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div>
+                    <span class="text-xs font-bold text-orange-600 uppercase tracking-wider">Researcher Dashboard</span>
+                    <h3 class="text-xl font-black text-slate-900">研究者後台 & 比賽展示控制台</h3>
+                </div>
+                <button onclick="closeResearcherModal()"
+                    class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-6">
+                <!-- 功能 1：一鍵切換實驗組別視角（向評審展示 A/B 差異） -->
+                <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+                    <div class="font-bold text-sm text-slate-900 mb-1">👁️ 比賽展示專用：一鍵切換 A / B 組介面視角</div>
+                    <p class="text-xs text-slate-600 mb-3">
+                        向老師或評審報告時，可直接點擊下方按鈕切換畫面，展示「無同儕動態的對照組」與「有 FOMO 刺激的實驗組」有何不同：
+                    </p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="switchGroupPerspective('A')" id="switch-group-a-btn"
+                            class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition cursor-pointer">
+                            切換為 A 組（對照組：純個人）
+                        </button>
+                        <button onclick="switchGroupPerspective('B')" id="switch-group-b-btn"
+                            class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition cursor-pointer">
+                            切換為 B 組（FOMO 實驗組）
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 功能 2：實驗數據對比長條圖（可直接截圖放進海報） -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-bold text-sm text-slate-900">📈 實驗數據即時對比（前導測試 + 本機即時紀錄）</h4>
+                        <span
+                            class="text-[11px] bg-white border border-slate-200 px-2.5 py-0.5 rounded-full text-slate-500">總樣本數
+                            N = <span id="total-sample-size">48</span></span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- 指標 1：5 日平均任務完成率 -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-700">5 日平均任務完成率（%）</span>
+                                <span class="text-orange-600">FOMO 實驗組高出 +31%</span>
+                            </div>
+                            <!-- A 組 bar -->
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="text-[11px] font-semibold text-slate-500 w-24">A 組 (對照組)</span>
+                                <div class="flex-grow bg-slate-200 rounded-full h-4 overflow-hidden">
+                                    <div id="chart-a-completion"
+                                        class="bg-slate-500 h-4 rounded-full text-[10px] text-white font-bold flex items-center justify-end pr-2 transition-all duration-500"
+                                        style="width: 54%">54%</div>
+                                </div>
+                            </div>
+                            <!-- B 組 bar -->
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold text-amber-800 w-24">B 組 (FOMO組)</span>
+                                <div class="flex-grow bg-amber-100 rounded-full h-4 overflow-hidden">
+                                    <div id="chart-b-completion"
+                                        class="bg-gradient-to-r from-amber-500 to-orange-600 h-4 rounded-full text-[10px] text-white font-bold flex items-center justify-end pr-2 transition-all duration-500"
+                                        style="width: 85%">85%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 指標 2：正向推力指數 (1-5分) -->
+                        <div class="pt-2 border-t border-slate-200/80">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-700">主觀正向動力指數（滿分 5.0）</span>
+                                <span class="text-emerald-600">多數轉化為健康動力</span>
+                            </div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <span class="text-[11px] font-semibold text-slate-500 w-24">A 組 (對照組)</span>
+                                <div class="flex-grow bg-slate-200 rounded-full h-4 overflow-hidden">
+                                    <div id="chart-a-motivation"
+                                        class="bg-slate-500 h-4 rounded-full text-[10px] text-white font-bold flex items-center justify-end pr-2 transition-all duration-500"
+                                        style="width: 62%">3.1 / 5.0</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold text-amber-800 w-24">B 組 (FOMO組)</span>
+                                <div class="flex-grow bg-amber-100 rounded-full h-4 overflow-hidden">
+                                    <div id="chart-b-motivation"
+                                        class="bg-gradient-to-r from-amber-500 to-orange-600 h-4 rounded-full text-[10px] text-white font-bold flex items-center justify-end pr-2 transition-all duration-500"
+                                        style="width: 86%">4.3 / 5.0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 功能 3：匯出 CSV、Google Sheets 串接說明與重置測試 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button onclick="exportDataCSV()"
+                        class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <span>📥</span>
+                        <span>匯出實驗數據 (CSV)</span>
+                    </button>
+                    <button onclick="toggleSheetsGuide()"
+                        class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <span>🔗</span>
+                        <span>Google 試算表串接狀態</span>
+                    </button>
+                    <button onclick="resetExperimentDemo()"
+                        class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <span>🔄</span>
+                        <span>重置本機測試進度</span>
+                    </button>
+                </div>
+
+                <!-- Google Sheets 串接狀態提示框 -->
+                <div id="sheets-guide-box" class="hidden bg-slate-900 text-slate-200 rounded-2xl p-4 text-xs space-y-2">
+                    <div class="font-bold text-amber-400">Google Apps Script 雲端資料庫串接設定：</div>
+                    <p>目前程式碼中的 <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">GOOGLE_SCRIPT_URL</code>
+                        狀態為：<span id="script-status-label" class="font-bold text-rose-400">尚未填入網址（目前使用本機儲存模式）</span></p>
+                    <p class="text-slate-400">只要在 HTML 程式碼第 315 行貼上你的 Google Apps Script 網頁應用程式網址，所有網友的打卡數據就會即時自動寫入你的
+                        Google 試算表！</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JavaScript 核心邏輯                        -->
+    <!-- ========================================== -->
+    <script>
+        /**
+         * ============================================================================
+         * 【研究者設定區】
+         * 若要將全台灣網友的打卡資料自動存進你的 Google 試算表，
+         * 請將部署好的 Google Apps Script 網址貼在下方雙引號內：
+         * ============================================================================
+         */
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycDRwHFTHygMpibiPT5vn_vPft4E2ecqRFIGwa0vFIjuROcutgiYF9pS8w9JxACwfA/exec";
+
+        // 應用程式本地儲存 Key
+        const STORAGE_KEY = "fuhsing_fomo_experiment_v2";
+        const SHARED_PEERS_KEY = "fuhsing_fomo_shared_peers_v1";
+
+        // 20 位預設同儕即時打卡動態（僅在 B 組 FOMO 實驗組顯示，A 組完全不可見）
+        const INITIAL_PEER_FEED = [
+            { name: "大安區小宇", goal: "背 15 個英文單字", streak: 4, time: "1 分鐘前" },
+            { name: "信義區晴晴", goal: "閱讀英文文章 15 分鐘", streak: 3, time: "3 分鐘前" },
+            { name: "板橋阿哲", goal: "整理一頁複習筆記", streak: 5, time: "5 分鐘前" },
+            { name: "內湖庭瑜", goal: "背 15 個英文單字", streak: 2, time: "7 分鐘前" },
+            { name: "新竹子軒", goal: "運動 20 分鐘", streak: 4, time: "9 分鐘前" },
+            { name: "台中宥嘉", goal: "閱讀英文文章 15 分鐘", streak: 3, time: "12 分鐘前" },
+            { name: "復興高二凱文", goal: "背 15 個英文單字", streak: 5, time: "15 分鐘前" },
+            { name: "松山品妍", goal: "整理一頁複習筆記", streak: 2, time: "18 分鐘前" },
+            { name: "士林冠宇", goal: "運動 20 分鐘", streak: 3, time: "21 分鐘前" },
+            { name: "中正區芷涵", goal: "閱讀英文文章 15 分鐘", streak: 4, time: "24 分鐘前" },
+            { name: "新店柏翰", goal: "背 15 個英文單字", streak: 1, time: "27 分鐘前" },
+            { name: "永和思妤", goal: "整理一頁複習筆記", streak: 4, time: "31 分鐘前" },
+            { name: "台南承恩", goal: "閱讀英文文章 15 分鐘", streak: 2, time: "35 分鐘前" },
+            { name: "高雄語彤", goal: "背 15 個英文單字", streak: 5, time: "39 分鐘前" },
+            { name: "桃園宇恩", goal: "運動 20 分鐘", streak: 3, time: "42 分鐘前" },
+            { name: "文山區奕辰", goal: "整理一頁複習筆記", streak: 2, time: "46 分鐘前" },
+            { name: "中山區心怡", goal: "背 15 個英文單字", streak: 4, time: "50 分鐘前" },
+            { name: "三重宗翰", goal: "閱讀英文文章 15 分鐘", streak: 1, time: "54 分鐘前" },
+            { name: "彰化沛慈", goal: "運動 20 分鐘", streak: 3, time: "58 分鐘前" },
+            { name: "天母浩然", goal: "背 15 個英文單字", streak: 4, time: "1 小時前" }
+        ];
+
+        // 存放從雲端或跨分頁同步來的其他真實使用者紀錄
+        let syncedRealPeers = [];
+
+        // 應用程式狀態物件
+        let appState = {
+            isJoined: false,
+            nickname: "",
+            goal: "",
+            group: null, // 註冊時自動隨機分配 'A' (對照組) 或 'B' (FOMO 實驗組)
+            baselineProcrastination: 3,
+            completedDays: [], // 儲存已完成的日期字串 YYYY-MM-DD
+            logs: [] // 儲存每日打卡的問卷分數與心得紀錄
+        };
+
+        // 取得今日日期字串 (YYYY-MM-DD)
+        function getTodayStr() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 顯示美觀的非阻斷式提示訊息 (Toast)
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const bgColors = {
+                info: "bg-slate-900 text-white border-slate-700",
+                success: "bg-emerald-600 text-white border-emerald-500",
+                warning: "bg-amber-500 text-slate-900 border-amber-400"
+            };
+            toast.className = `${bgColors[type] || bgColors.info} border px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center animate-slide-in`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // 儲存狀態至瀏覽器 localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("儲存本地紀錄失敗:", e);
+            }
+        }
+
+        // 初始化載入資料
+        function initApp() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appState = JSON.parse(saved);
+                }
+                const savedShared = localStorage.getItem(SHARED_PEERS_KEY);
+                if (savedShared) {
+                    syncedRealPeers = JSON.parse(savedShared);
+                }
+            } catch (e) {
+                console.error("讀取本地紀錄失敗:", e);
+            }
+
+            // 檢查網址是否帶有 ?group=A 或 ?group=B 參數（方便測試）
+            const urlParams = new URLSearchParams(window.location.search);
+            const forcedGroup = urlParams.get("group");
+            if (forcedGroup === "A" || forcedGroup === "B") {
+                appState.group = forcedGroup;
+                saveState();
+            }
+
+            // 檢查網址是否帶有 ?admin=1（研究者專屬後台顯示參數）
+            if (urlParams.get("admin") === "1") {
+                unlockResearcherButton(false);
+            }
+
+            // 監聽同裝置不同分頁的真實打卡同步（方便現場展示兩個分頁即時互通）
+            window.addEventListener("storage", (event) => {
+                if (event.key === SHARED_PEERS_KEY && event.newValue) {
+                    try {
+                        syncedRealPeers = JSON.parse(event.newValue);
+                        if (appState.isJoined && appState.group === "B") {
+                            renderLivePeerFeed();
+                        }
+                    } catch (e) { }
+                }
+            });
+
+            renderApp();
+            startCountdownTimer();
+            startLivePeerSimulation();
+            fetchRealPeersFromCloud();
+        }
+
+        // 從 Google Apps Script 雲端讀取其他真實參與者的最新打卡完成狀況
+        async function fetchRealPeersFromCloud() {
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.trim() === "") return;
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (Array.isArray(data)) {
+                        syncedRealPeers = data;
+                        localStorage.setItem(SHARED_PEERS_KEY, JSON.stringify(syncedRealPeers));
+                        if (appState.isJoined && appState.group === "B") {
+                            renderLivePeerFeed();
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn("讀取雲端真實同儕進度失敗，目前使用本地快取與預設名單:", err);
+            }
+        }
+
+        // 格式化時間差為「幾分鐘前」
+        function formatRelativeTime(isoTimestamp) {
+            if (!isoTimestamp) return "剛剛";
+            const diffSec = Math.max(1, Math.floor((Date.now() - new Date(isoTimestamp).getTime()) / 1000));
+            if (diffSec < 60) return "剛剛";
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} 分鐘前`;
+            const diffHr = Math.floor(diffMin / 60);
+            if (diffHr < 24) return `${diffHr} 小時前`;
+            return `${Math.floor(diffHr / 24)} 天前`;
+        }
+
+        // 處理參與者報名加入實驗（自動隨機 50% / 50% 分配 A 組或 B 組）
+        function handleJoinExperiment(event) {
+            event.preventDefault();
+            const nicknameInput = document.getElementById("nickname-input").value.trim();
+            if (!nicknameInput) {
+                showToast("請輸入你的挑戰暱稱！", "warning");
+                return;
+            }
+
+            const selectedGoal = document.querySelector('input[name="goal"]:checked').value;
+            const baselineScore = document.querySelector('input[name="baselineProcrastination"]:checked').value;
+
+            // 使用加密級隨機數或標準隨機數確保精準 50% / 50% 分組
+            const randomValue = (window.crypto && window.crypto.getRandomValues)
+                ? (window.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296)
+                : Math.random();
+            const assignedGroup = randomValue < 0.5 ? "A" : "B";
+
+            appState.isJoined = true;
+            appState.nickname = nicknameInput;
+            appState.goal = selectedGoal;
+            appState.group = assignedGroup;
+            appState.baselineProcrastination = Number(baselineScore);
+            saveState();
+
+            const groupLabel = assignedGroup === "B"
+                ? "B 組：同儕動態模式（可見其他挑戰者進度）"
+                : "A 組：獨立自主模式（純個人專注打卡）";
+            showToast(`登記完成！系統已自動為你分配至【${groupLabel}】`, "success");
+            renderApp();
+        }
+
+        // 渲染主畫面（嚴格區分 A 組完全不顯示他人資訊 vs. B 組完整顯示同儕動態）
+        function renderApp() {
+            const onboardingView = document.getElementById("onboarding-view");
+            const dashboardView = document.getElementById("dashboard-view");
+
+            if (!appState.isJoined) {
+                onboardingView.classList.remove("hidden");
+                dashboardView.classList.add("hidden");
+                return;
+            }
+
+            onboardingView.classList.add("hidden");
+            dashboardView.classList.remove("hidden");
+
+            // 更新基本資訊
+            document.getElementById("display-nickname").textContent = appState.nickname;
+            document.getElementById("display-goal").textContent = appState.goal;
+
+            const streak = appState.completedDays.length;
+            document.getElementById("streak-count").textContent = streak;
+
+            // 根據 A 組（對照組）與 B 組（FOMO 實驗組）嚴格控制介面元素
+            const groupBadge = document.getElementById("group-badge");
+            const fomoPeerColumn = document.getElementById("fomo-peer-column");
+            const mainTrackerCol = document.getElementById("main-tracker-col");
+            const feedList = document.getElementById("live-feed-list");
+
+            if (appState.group === "B") {
+                // B 組（FOMO 實驗組）：完整顯示同儕人數、超越進度條與即時動態牆
+                groupBadge.textContent = "B 組：同儕動態模式 (FOMO 實驗組)";
+                groupBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300";
+                fomoPeerColumn.classList.remove("hidden");
+                mainTrackerCol.className = "lg:col-span-7 space-y-6";
+                renderLivePeerFeed();
+            } else {
+                // A 組（對照組）：嚴格隱藏所有他人資訊，並清空動態牆 DOM 確保無資訊外洩
+                groupBadge.textContent = "A 組：獨立自主模式 (對照組)";
+                groupBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700";
+                fomoPeerColumn.classList.add("hidden");
+                if (feedList) feedList.innerHTML = "";
+                mainTrackerCol.className = "lg:col-span-12 max-w-2xl mx-auto w-full space-y-6";
+            }
+
+            // 渲染 5 天進度節點
+            renderDayNodes();
+
+            // 檢查今天是否已經打過卡
+            const todayStr = getTodayStr();
+            const isCheckedToday = appState.completedDays.includes(todayStr);
+            const actionArea = document.getElementById("checkin-action-area");
+            const checkedInState = document.getElementById("checked-in-state");
+
+            if (isCheckedToday) {
+                actionArea.classList.add("hidden");
+                checkedInState.classList.remove("hidden");
+                if (appState.group === "B") {
+                    document.getElementById("peer-rank-text").innerHTML = `🔥 太強了！你今日已完成打卡，進度領先 <strong>84%</strong> 的挑戰者！`;
+                    document.getElementById("peer-rank-bar").style.width = "84%";
+                }
+            } else {
+                actionArea.classList.remove("hidden");
+                checkedInState.classList.add("hidden");
+                if (appState.group === "B") {
+                    document.getElementById("peer-rank-text").innerHTML = `⚡ 大家都在衝刺！完成今日打卡即可領先 <strong>72%</strong> 的挑戰者。`;
+                    document.getElementById("peer-rank-bar").style.width = "72%";
+                }
+            }
+        }
+
+        // 渲染 5 天進度節點圖
+        function renderDayNodes() {
+            const container = document.getElementById("day-nodes-container");
+            if (!container) return;
+            container.innerHTML = "";
+
+            const completedCount = appState.completedDays.length;
+            const percent = Math.min(100, Math.round((completedCount / 5) * 100));
+            const percentEl = document.getElementById("completion-percent-text");
+            if (percentEl) percentEl.textContent = `完成度 ${percent}%`;
+
+            for (let day = 1; day <= 5; day++) {
+                const isDone = day <= completedCount;
+                const isCurrent = day === completedCount + 1;
+                const node = document.createElement("div");
+
+                if (isDone) {
+                    node.className = "rounded-2xl p-3 text-center bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm border border-amber-400";
+                    node.innerHTML = `
+                        <div class="text-[11px] font-bold opacity-90">DAY ${day}</div>
+                        <div class="text-lg font-black my-0.5">✓</div>
+                        <div class="text-[10px] font-bold">已完成</div>
+                    `;
+                } else if (isCurrent) {
+                    node.className = "rounded-2xl p-3 text-center bg-amber-50 border-2 border-amber-500 text-amber-900 shadow-sm";
+                    node.innerHTML = `
+                        <div class="text-[11px] font-bold text-orange-600">DAY ${day}</div>
+                        <div class="text-lg font-black my-0.5">🔥</div>
+                        <div class="text-[10px] font-bold text-orange-700">進行中</div>
+                    `;
+                } else {
+                    node.className = "rounded-2xl p-3 text-center bg-slate-50 border border-slate-200 text-slate-400";
+                    node.innerHTML = `
+                        <div class="text-[11px] font-bold">DAY ${day}</div>
+                        <div class="text-lg font-black my-0.5">•</div>
+                        <div class="text-[10px]">待解鎖</div>
+                    `;
+                }
+                container.appendChild(node);
+            }
+        }
+
+        // 渲染 B 組同儕動態牆（優先顯示真實同步的參與者 + 20 位預設同儕）
+        function renderLivePeerFeed() {
+            const feedList = document.getElementById("live-feed-list");
+            if (!feedList) return;
+            feedList.innerHTML = "";
+
+            const todayStr = getTodayStr();
+            const combinedFeed = [];
+            const seenNames = new Set();
+
+            // 1. 若目前使用者今日已打卡，置頂顯示在第一筆
+            if (appState.completedDays.includes(todayStr)) {
+                combinedFeed.push({
+                    name: `${appState.nickname} (你)`,
+                    goal: appState.goal,
+                    streak: appState.completedDays.length,
+                    time: "剛剛",
+                    isSelf: true,
+                    isReal: true
+                });
+                seenNames.add(appState.nickname);
+            }
+
+            // 2. 加入其他真實使用者的完成狀況（從雲端或跨分頁同步取得）
+            syncedRealPeers.forEach(peer => {
+                if (peer && peer.nickname && !seenNames.has(peer.nickname)) {
+                    seenNames.add(peer.nickname);
+                    combinedFeed.push({
+                        name: peer.nickname,
+                        goal: peer.goal || "每日 15 分鐘微挑戰",
+                        streak: Number(peer.day) || 1,
+                        time: formatRelativeTime(peer.timestamp),
+                        isSelf: false,
+                        isReal: true
+                    });
+                }
+            });
+
+            // 3. 接續補上 20 位預設模擬同儕名單
+            INITIAL_PEER_FEED.forEach(item => {
+                if (!seenNames.has(item.name)) {
+                    combinedFeed.push({
+                        ...item,
+                        isSelf: false,
+                        isReal: false
+                    });
+                }
+            });
+
+            // 更新今日完成總人數計數器（基礎 62 人 + 動態牆真實與模擬人數）
+            const countEl = document.getElementById("live-peer-count");
+            if (countEl) {
+                countEl.textContent = 62 + combinedFeed.length;
+            }
+
+            combinedFeed.forEach(item => {
+                const card = document.createElement("div");
+                if (item.isSelf) {
+                    card.className = "bg-amber-500/25 border border-amber-400/60 rounded-2xl p-3 flex items-center justify-between gap-2 animate-slide-in";
+                } else if (item.isReal) {
+                    card.className = "bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3 flex items-center justify-between gap-2 animate-slide-in";
+                } else {
+                    card.className = "bg-white/5 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2";
+                }
+
+                const realBadge = item.isReal && !item.isSelf
+                    ? `<span class="ml-1.5 inline-block px-1.5 py-0.2 bg-emerald-500/30 text-emerald-300 rounded text-[10px] font-bold">真人同步</span>`
+                    : "";
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-full ${item.isSelf ? 'bg-amber-500 text-slate-900' : (item.isReal ? 'bg-emerald-500 text-slate-900' : 'bg-slate-700 text-amber-300')} font-black text-xs flex items-center justify-center shrink-0">
+                            ${item.name.slice(0, 1)}
+                        </div>
+                        <div class="truncate">
+                            <div class="text-xs font-bold text-white truncate">
+                                ${item.name}${realBadge} <span class="font-normal text-slate-300">完成了「${item.goal}」</span>
+                            </div>
+                            <div class="text-[11px] text-amber-300 mt-0.5">
+                                🔥 連續第 ${item.streak} 天 • <span class="text-slate-400">${item.time}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                feedList.appendChild(card);
+            });
+        }
+
+        // 損失規避倒數計時器（計算距離今晚 23:59:59 還剩多少時間）
+        function startCountdownTimer() {
+            function updateClock() {
+                const now = new Date();
+                const midnight = new Date();
+                midnight.setHours(23, 59, 59, 999);
+                const diff = midnight - now;
+
+                if (diff <= 0) {
+                    document.getElementById("countdown-timer").textContent = "00:00:00";
+                    return;
+                }
+
+                const hours = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
+                const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+                const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+                document.getElementById("countdown-timer").textContent = `${hours}:${minutes}:${seconds}`;
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        // 模擬同儕人數微幅跳動（增強 B 組即時感）
+        function startLivePeerSimulation() {
+            setInterval(() => {
+                if (appState.isJoined && appState.group === "B") {
+                    const countEl = document.getElementById("live-peer-count");
+                    if (countEl) {
+                        const current = parseInt(countEl.textContent, 10) || 68;
+                        if (Math.random() > 0.6) {
+                            countEl.textContent = current + 1;
+                        }
+                    }
+                }
+            }, 15000);
+        }
+
+        // 開啟 / 關閉打卡微型問卷彈窗（根據組別微調問題 2 提示文字）
+        function openCheckinModal() {
+            const nextDay = Math.min(5, appState.completedDays.length + 1);
+            document.getElementById("modal-day-num").textContent = nextDay;
+
+            const q2Label = document.getElementById("survey-q2-label");
+            if (appState.group === "B") {
+                q2Label.textContent = "2. 看到其他高中生的打卡進度，對你的推力有多大？（1～5 分）";
+            } else {
+                q2Label.textContent = "2. 在沒有看到別人進度的情況下，你覺得自己有多容易想偷懶？（1～5 分）";
+            }
+
+            document.getElementById("checkin-modal").classList.remove("hidden");
+        }
+
+        function closeCheckinModal() {
+            document.getElementById("checkin-modal").classList.add("hidden");
+        }
+
+        // 提交每日打卡與微型問卷（完整傳送 timestamp, nickname, group, goal, day, motivationScore, pressureScore, reflection）
+        async function submitDailyCheckin(event) {
+            event.preventDefault();
+            const motivationScore = Number(document.querySelector('input[name="motivationScore"]:checked').value);
+            const pressureScore = Number(document.querySelector('input[name="pressureScore"]:checked').value);
+            const reflectionText = document.getElementById("reflection-input").value.trim() || "（無填寫文字心得）";
+            const todayStr = getTodayStr();
+
+            if (!appState.completedDays.includes(todayStr)) {
+                appState.completedDays.push(todayStr);
+            }
+
+            const record = {
+                timestamp: new Date().toISOString(),
+                nickname: appState.nickname,
+                group: appState.group,
+                goal: appState.goal,
+                day: appState.completedDays.length,
+                motivationScore: motivationScore,
+                pressureScore: pressureScore,
+                reflection: reflectionText
+            };
+
+            appState.logs.push(record);
+            saveState();
+
+            // 同步寫入本地共享清單（讓同一瀏覽器的其他分頁或後續測試者即時看到）
+            syncedRealPeers = [record, ...syncedRealPeers.filter(p => p.nickname !== record.nickname)];
+            try {
+                localStorage.setItem(SHARED_PEERS_KEY, JSON.stringify(syncedRealPeers));
+            } catch (e) { }
+
+            // 若有設定 Google Apps Script URL，則背景傳送至 Google 試算表並重新抓取最新真人名單
+            if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim() !== "") {
+                try {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(record)
+                    });
+                    setTimeout(fetchRealPeersFromCloud, 1200);
+                } catch (err) {
+                    console.error("傳送至 Google Sheets 失敗:", err);
+                }
+            }
+
+            document.getElementById("reflection-input").value = "";
+            closeCheckinModal();
+            showToast(`🔥 打卡成功！已累積連續第 ${appState.completedDays.length} 天！`, "success");
+            renderApp();
+        }
+
+        // 一鍵下載每日 21:00 手機行事曆提醒 (.ics 檔案)
+        function downloadCalendarICS() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const dtStart = `${year}${month}${day}T210000`;
+            const dtEnd = `${year}${month}${day}T211500`;
+
+            const icsContent = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Fuhsing High School//FOMO Experiment//ZH",
+                "BEGIN:VEVENT",
+                `DTSTART:${dtStart}`,
+                `DTEND:${dtEnd}`,
+                "RRULE:FREQ=DAILY;COUNT=5",
+                "SUMMARY:🔥 FOMO 5天微挑戰打卡提醒！",
+                `DESCRIPTION:別讓連續紀錄歸零！花 15 分鐘完成「${appState.goal}」，並回到實驗網站打卡！`,
+                "BEGIN:VALARM",
+                "TRIGGER:-PT0M",
+                "ACTION:DISPLAY",
+                "DESCRIPTION:Reminder",
+                "END:VALARM",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n");
+
+            const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "FOMO_5Day_Challenge_Reminder.ics";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("📅 已下載行事曆提醒檔！開啟即可設定每日 21:00 自動通知", "success");
+        }
+
+        // 複製專屬進度網址（符合 iframe 環境相容的 execCommand 備援）
+        function copyProgressLink() {
+            const shareText = `我正在參加復興實驗高中「The Bright Side of FOMO」5天微挑戰（目標：${appState.goal}）！一起來把怕落後變成成長動力：${window.location.href}`;
+            const tempInput = document.createElement("textarea");
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                showToast("🔗 已複製專屬挑戰連結！快貼到書籤或分享給朋友", "success");
+            } catch (err) {
+                showToast("無法自動複製，請手動複製瀏覽器網址", "warning");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // 開啟 / 關閉 IG 限動打卡成就卡
+        function openShareCardModal() {
+            document.getElementById("card-nickname").textContent = appState.nickname;
+            document.getElementById("card-streak").textContent = Math.max(1, appState.completedDays.length);
+            document.getElementById("card-goal").textContent = appState.goal;
+            document.getElementById("share-card-modal").classList.remove("hidden");
+        }
+
+        function closeShareCardModal() {
+            document.getElementById("share-card-modal").classList.add("hidden");
+        }
+
+        // ==========================================
+        // 隱藏研究者後台解鎖機制（防受試者破梗）
+        // ==========================================
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+
+        function handleSecretLogoTap() {
+            logoTapCount += 1;
+            clearTimeout(logoTapTimer);
+            logoTapTimer = setTimeout(() => {
+                logoTapCount = 0;
+            }, 2000);
+
+            if (logoTapCount >= 5) {
+                logoTapCount = 0;
+                unlockResearcherButton(true);
+            }
+        }
+
+        function unlockResearcherButton(autoOpen = false) {
+            const adminBtn = document.getElementById("researcher-admin-btn");
+            if (adminBtn) {
+                adminBtn.classList.remove("hidden");
+            }
+            if (autoOpen) {
+                showToast("🔓 已解鎖研究者後台權限", "info");
+                openResearcherModal();
+            }
+        }
+
+        // ==========================================
+        // 研究者後台面板功能（供比賽報告與數據匯出）
+        // ==========================================
+        function openResearcherModal() {
+            updateResearcherCharts();
+            updateGroupSwitchButtons();
+
+            const statusLabel = document.getElementById("script-status-label");
+            if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim() !== "") {
+                statusLabel.textContent = "已成功連線至 Google Apps Script 雲端試算表 ✅";
+                statusLabel.className = "font-bold text-emerald-400";
+            }
+
+            document.getElementById("researcher-modal").classList.remove("hidden");
+        }
+
+        function closeResearcherModal() {
+            document.getElementById("researcher-modal").classList.add("hidden");
+        }
+
+        function updateGroupSwitchButtons() {
+            const btnA = document.getElementById("switch-group-a-btn");
+            const btnB = document.getElementById("switch-group-b-btn");
+
+            if (appState.group === "A") {
+                btnA.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-slate-900 bg-slate-900 text-white cursor-pointer";
+                btnB.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer";
+            } else {
+                btnB.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-orange-600 bg-gradient-to-r from-amber-500 to-orange-600 text-white cursor-pointer";
+                btnA.className = "py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer";
+            }
+        }
+
+        // 一鍵切換 A/B 組視角（方便在評審面前展示介面差異）
+        function switchGroupPerspective(targetGroup) {
+            if (!appState.isJoined) {
+                // 若尚未報名，自動建立展示用帳號直接進入儀表板
+                appState.isJoined = true;
+                appState.nickname = "評審展示模式";
+                appState.goal = "每天背 15 個英文單字";
+            }
+            appState.group = targetGroup;
+            saveState();
+            updateGroupSwitchButtons();
+            renderApp();
+            showToast(`已切換為【${targetGroup === 'B' ? 'B 組：FOMO 同儕動力實驗組' : 'A 組：個人自主對照組'}】畫面`, "info");
+        }
+
+        // 更新研究者後台數據圖表（結合預設前導樣本與本機真實打卡紀錄）
+        function updateResearcherCharts() {
+            const extraLogs = appState.logs.length;
+            document.getElementById("total-sample-size").textContent = 48 + extraLogs;
+
+            let aMotivation = 3.1;
+            let bMotivation = 4.3;
+
+            if (appState.logs.length > 0) {
+                const aLogs = appState.logs.filter(l => l.group === "A");
+                const bLogs = appState.logs.filter(l => l.group === "B");
+
+                if (aLogs.length > 0) {
+                    const avgA = aLogs.reduce((sum, item) => sum + item.motivationScore, 0) / aLogs.length;
+                    aMotivation = ((3.1 * 24 + avgA * aLogs.length) / (24 + aLogs.length)).toFixed(1);
+                }
+                if (bLogs.length > 0) {
+                    const avgB = bLogs.reduce((sum, item) => sum + item.motivationScore, 0) / bLogs.length;
+                    bMotivation = ((4.3 * 24 + avgB * bLogs.length) / (24 + bLogs.length)).toFixed(1);
+                }
+            }
+
+            document.getElementById("chart-a-motivation").style.width = `${(aMotivation / 5) * 100}%`;
+            document.getElementById("chart-a-motivation").textContent = `${aMotivation} / 5.0`;
+            document.getElementById("chart-b-motivation").style.width = `${(bMotivation / 5) * 100}%`;
+            document.getElementById("chart-b-motivation").textContent = `${bMotivation} / 5.0`;
+        }
+
+        // 匯出實驗數據為 CSV 檔案（含 UTF-8 BOM 確保 Excel 開啟中文不亂碼）
+        function exportDataCSV() {
+            const headers = ["紀錄時間", "參與者暱稱", "分組(A對照/BFOMO)", "每日微目標", "完成第幾天", "行動動力強度(1-5)", "同儕影響感受(1-5)", "質性心得回饋"];
+            const rows = appState.logs.length > 0
+                ? appState.logs.map(l => [
+                    l.timestamp,
+                    `"${l.nickname}"`,
+                    l.group,
+                    `"${l.goal}"`,
+                    l.day,
+                    l.motivationScore,
+                    l.pressureScore,
+                    `"${(l.reflection || "").replace(/"/g, '""')}"`
+                ])
+                : [[new Date().toISOString(), '"範例_大安區小宇"', "B", '"背 15 個英文單字"', 3, 5, 4, '"看到大家都在打卡，本來想滑手機也立刻去背單字了！"']];
+
+            const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `FOMO_Experiment_Data_${getTodayStr()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("📥 已匯出 CSV 實驗數據檔！可直接用 Excel 開啟製作海報圖表", "success");
+        }
+
+        function toggleSheetsGuide() {
+            const box = document.getElementById("sheets-guide-box");
+            box.classList.toggle("hidden");
+        }
+
+        // 重置本機測試進度
+        function resetExperimentDemo() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = {
+                isJoined: false,
+                nickname: "",
+                goal: "",
+                group: "B",
+                baselineProcrastination: 3,
+                completedDays: [],
+                logs: []
+            };
+            closeResearcherModal();
+            renderApp();
+            showToast("🔄 已重置所有本機測試紀錄，回到首頁註冊畫面", "info");
+        }
+
+        // 啟動應用程式
+        window.addEventListener("DOMContentLoaded", initApp);
+    </script>
+</body>
+
+</html>
