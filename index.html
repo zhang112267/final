@@ -151,7 +151,7 @@
                     <label for="nickname-input" class="block text-sm font-bold text-slate-800 mb-2">
                         1. 設定你的挑戰暱稱 <span class="text-orange-600">*</span>
                     </label>
-                    <input type="text" id="nickname-input" required maxlength="15" placeholder="例如：大安區小宇、不想拖延的阿明"
+                    <input type="text" id="nickname-input" required maxlength="15" placeholder="例如：台北彭于晏、Cindy"
                         class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition text-slate-800 font-medium">
                 </div>
 
@@ -208,7 +208,28 @@
                                 </div>
                             </div>
                         </label>
+                        <!-- 新增：自訂專屬微挑戰選項 -->
+                        <label class="cursor-pointer sm:col-span-2">
+                            <input type="radio" name="goal" value="__CUSTOM__" class="peer sr-only"
+                                onchange="toggleCustomGoalInput(true)">
+                            <div
+                                class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
+                                <span class="text-2xl">✨</span>
+                                <div class="flex-grow">
+                                    <div class="font-bold text-sm text-slate-800">自訂專屬特別挑戰（推薦！）</div>
+                                    <div class="text-xs text-slate-500">想學吉他、畫速寫、冥想或做任何特別的事？自己寫！</div>
+                                </div>
+                            </div>
+                        </label>
                     </div>
+
+                    <!-- 點選自訂後展開的輸入框 -->
+                    <div id="custom-goal-wrapper" class="hidden mt-3 animate-slide-in">
+                        <input type="text" id="custom-goal-input" maxlength="25"
+                            placeholder="輸入你的特別挑戰，例如：每天練吉他 15 分鐘、畫一張速寫"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition text-slate-800 font-bold text-sm">
+                    </div>
+                </div>
                 </div>
 
                 <!-- 前測基準線快速評估 -->
@@ -410,7 +431,7 @@
                         <div class="space-y-2.5">
                             <div class="flex items-center justify-between mb-2">
                                 <span
-                                    class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆（含即時同步名單）</span>
+                                    class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆（即時同步）</span>
                                 <span id="sync-status-badge" class="text-[10px] text-emerald-400 font-medium">●
                                     即時連線中</span>
                             </div>
@@ -734,26 +755,26 @@
 
         // 20 位預設同儕即時打卡動態（僅在 B 組 FOMO 實驗組顯示，A 組完全不可見）
         const INITIAL_PEER_FEED = [
-            { name: "大安區小宇", goal: "背 15 個英文單字", streak: 4, time: "1 分鐘前" },
-            { name: "信義區晴晴", goal: "閱讀英文文章 15 分鐘", streak: 3, time: "3 分鐘前" },
-            { name: "板橋阿哲", goal: "整理一頁複習筆記", streak: 5, time: "5 分鐘前" },
-            { name: "內湖庭瑜", goal: "背 15 個英文單字", streak: 2, time: "7 分鐘前" },
-            { name: "新竹子軒", goal: "運動 20 分鐘", streak: 4, time: "9 分鐘前" },
-            { name: "台中宥嘉", goal: "閱讀英文文章 15 分鐘", streak: 3, time: "12 分鐘前" },
-            { name: "復興高二凱文", goal: "背 15 個英文單字", streak: 5, time: "15 分鐘前" },
-            { name: "松山品妍", goal: "整理一頁複習筆記", streak: 2, time: "18 分鐘前" },
-            { name: "士林冠宇", goal: "運動 20 分鐘", streak: 3, time: "21 分鐘前" },
-            { name: "中正區芷涵", goal: "閱讀英文文章 15 分鐘", streak: 4, time: "24 分鐘前" },
-            { name: "新店柏翰", goal: "背 15 個英文單字", streak: 1, time: "27 分鐘前" },
-            { name: "永和思妤", goal: "整理一頁複習筆記", streak: 4, time: "31 分鐘前" },
-            { name: "台南承恩", goal: "閱讀英文文章 15 分鐘", streak: 2, time: "35 分鐘前" },
-            { name: "高雄語彤", goal: "背 15 個英文單字", streak: 5, time: "39 分鐘前" },
-            { name: "桃園宇恩", goal: "運動 20 分鐘", streak: 3, time: "42 分鐘前" },
-            { name: "文山區奕辰", goal: "整理一頁複習筆記", streak: 2, time: "46 分鐘前" },
-            { name: "中山區心怡", goal: "背 15 個英文單字", streak: 4, time: "50 分鐘前" },
-            { name: "三重宗翰", goal: "閱讀英文文章 15 分鐘", streak: 1, time: "54 分鐘前" },
-            { name: "彰化沛慈", goal: "運動 20 分鐘", streak: 3, time: "58 分鐘前" },
-            { name: "天母浩然", goal: "背 15 個英文單字", streak: 4, time: "1 小時前" }
+            { name: "zhang", goal: "練習吉他自彈自唱 15 分鐘", streak: 4, time: "1 分鐘前" },
+            { name: "包包", goal: "閱讀英文文章 15 分鐘", streak: 3, time: "3 分鐘前" },
+            { name: "zhien", goal: "整理一頁複習筆記", streak: 5, time: "5 分鐘前" },
+            { name: "Lebronlebron", goal: "背 15 個英文單字", streak: 2, time: "7 分鐘前" },
+            { name: "我好帥", goal: "運動 20 分鐘", streak: 4, time: "9 分鐘前" },
+            { name: "six sevenn", goal: "閱讀英文文章 15 分鐘", streak: 3, time: "12 分鐘前" },
+            { name: "1", goal: "背 15 個英文單字", streak: 5, time: "15 分鐘前" },
+            { name: "ooooo", goal: "練習魔術方塊盲解 15 分鐘", streak: 2, time: "18 分鐘前" },
+            { name: "金泰亨好帥", goal: "運動 20 分鐘", streak: 3, time: "21 分鐘前" },
+            { name: "jjjjj", goal: "閱讀英文文章 15 分鐘", streak: 4, time: "24 分鐘前" },
+            { name: "676767", goal: "背 15 個英文單字", streak: 1, time: "27 分鐘前" },
+            { name: "CuRryMyGOAT", goal: "整理一頁複習筆記", streak: 4, time: "31 分鐘前" },
+            { name: "123456", goal: "閱讀英文文章 15 分鐘", streak: 2, time: "35 分鐘前" },
+            { name: "我愛杰倫", goal: "每天畫一張生活速寫", streak: 5, time: "39 分鐘前" },
+            { name: "猜我誰", goal: "運動 20 分鐘", streak: 3, time: "42 分鐘前" },
+            { name: "qwertyuiop", goal: "整理一頁複習筆記", streak: 2, time: "46 分鐘前" },
+            { name: "雪莉", goal: "背 15 個英文單字", streak: 4, time: "50 分鐘前" },
+            { name: "刀鋒king", goal: "閱讀英文文章 15 分鐘", streak: 1, time: "54 分鐘前" },
+            { name: "帥潮", goal: "運動 20 分鐘", streak: 3, time: "58 分鐘前" },
+            { name: "嘻嘻", goal: "背 15 個英文單字", streak: 4, time: "1 小時前" }
         ];
 
         // 存放從雲端或跨分頁同步來的其他真實使用者紀錄
@@ -887,6 +908,19 @@
         }
 
         // 處理參與者報名加入實驗（自動隨機 50% / 50% 分配 A 組或 B 組）
+        // 控制「自訂專屬微挑戰」輸入框顯示或隱藏
+        function toggleCustomGoalInput(show) {
+            const wrapper = document.getElementById("custom-goal-wrapper");
+            const input = document.getElementById("custom-goal-input");
+            if (show) {
+                wrapper.classList.remove("hidden");
+                input.focus();
+            } else {
+                wrapper.classList.add("hidden");
+            }
+        }
+
+        // 處理參與者報名加入實驗（自動隨機 50% / 50% 分配 A 組或 B 組）
         function handleJoinExperiment(event) {
             event.preventDefault();
             const nicknameInput = document.getElementById("nickname-input").value.trim();
@@ -895,7 +929,16 @@
                 return;
             }
 
-            const selectedGoal = document.querySelector('input[name="goal"]:checked').value;
+            let selectedGoal = document.querySelector('input[name="goal"]:checked').value;
+            if (selectedGoal === "__CUSTOM__") {
+                const customText = document.getElementById("custom-goal-input").value.trim();
+                if (!customText) {
+                    showToast("請輸入你想挑戰的特別目標內容！", "warning");
+                    document.getElementById("custom-goal-input").focus();
+                    return;
+                }
+                selectedGoal = customText;
+            }
             const baselineScore = document.querySelector('input[name="baselineProcrastination"]:checked').value;
 
             // 使用加密級隨機數或標準隨機數確保精準 50% / 50% 分組
@@ -1208,13 +1251,13 @@
             // 若有設定 Google Apps Script URL，則背景傳送至 Google 試算表並重新抓取最新真人名單
             if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim() !== "") {
                 try {
-                    await fetch(GOOGLE_SCRIPT_URL, {
+                    await fetch(GOOGLE_SCRIPT_URL.trim(), {
                         method: "POST",
                         mode: "no-cors",
-                        headers: { "Content-Type": "application/json" },
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify(record)
                     });
-                    setTimeout(fetchRealPeersFromCloud, 1200);
+                    setTimeout(fetchRealPeersFromCloud, 1500);
                 } catch (err) {
                     console.error("傳送至 Google Sheets 失敗:", err);
                 }
