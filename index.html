@@ -151,18 +151,19 @@
                     <label for="nickname-input" class="block text-sm font-bold text-slate-800 mb-2">
                         1. 設定你的挑戰暱稱 <span class="text-orange-600">*</span>
                     </label>
-                    <input type="text" id="nickname-input" required maxlength="15" placeholder="例如：台北彭于晏、Cindy"
+                    <input type="text" id="nickname-input" required maxlength="15" placeholder="例如：台北彭于晏、Jessiee"
                         class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition text-slate-800 font-medium">
                 </div>
 
-                <!-- 步驟 2：選擇每日 15 分鐘微目標 -->
+                <!-- 步驟 2：選擇每日 15 分鐘微目標（支援預設選項 + 自訂專屬特別挑戰） -->
                 <div>
                     <label class="block text-sm font-bold text-slate-800 mb-2">
-                        2. 選擇一個你未來 5 天想堅持的「15 分鐘微目標」 <span class="text-orange-600">*</span>
+                        2. 選擇或自訂你未來 5 天的「每日微挑戰」 <span class="text-orange-600">*</span>
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="goal-options">
                         <label class="cursor-pointer">
-                            <input type="radio" name="goal" value="背 15 個英文單字" class="peer sr-only" checked>
+                            <input type="radio" name="goal" value="背 15 個英文單字" class="peer sr-only"
+                                onchange="toggleCustomGoalInput()" checked>
                             <div
                                 class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
                                 <span class="text-2xl">📚</span>
@@ -174,7 +175,8 @@
                         </label>
 
                         <label class="cursor-pointer">
-                            <input type="radio" name="goal" value="閱讀英文文章 15 分鐘" class="peer sr-only">
+                            <input type="radio" name="goal" value="閱讀英文文章 15 分鐘" class="peer sr-only"
+                                onchange="toggleCustomGoalInput()">
                             <div
                                 class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
                                 <span class="text-2xl">📰</span>
@@ -186,7 +188,8 @@
                         </label>
 
                         <label class="cursor-pointer">
-                            <input type="radio" name="goal" value="整理一頁複習筆記" class="peer sr-only">
+                            <input type="radio" name="goal" value="整理一頁複習筆記" class="peer sr-only"
+                                onchange="toggleCustomGoalInput()">
                             <div
                                 class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
                                 <span class="text-2xl">✍️</span>
@@ -198,7 +201,8 @@
                         </label>
 
                         <label class="cursor-pointer">
-                            <input type="radio" name="goal" value="運動 20 分鐘" class="peer sr-only">
+                            <input type="radio" name="goal" value="運動 20 分鐘" class="peer sr-only"
+                                onchange="toggleCustomGoalInput()">
                             <div
                                 class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
                                 <span class="text-2xl">🏃</span>
@@ -208,28 +212,29 @@
                                 </div>
                             </div>
                         </label>
-                        <!-- 新增：自訂專屬微挑戰選項 -->
+
+                        <!-- 第 5 個選項：自訂專屬特別挑戰（跨兩欄顯示） -->
                         <label class="cursor-pointer sm:col-span-2">
-                            <input type="radio" name="goal" value="__CUSTOM__" class="peer sr-only"
-                                onchange="toggleCustomGoalInput(true)">
+                            <input type="radio" name="goal" value="__CUSTOM__" id="custom-goal-radio"
+                                class="peer sr-only" onchange="toggleCustomGoalInput()">
                             <div
-                                class="p-3.5 rounded-2xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
+                                class="p-3.5 rounded-2xl border-2 border-dashed border-slate-300 peer-checked:border-solid peer-checked:border-amber-500 peer-checked:bg-amber-50/70 hover:bg-slate-50 transition flex items-center gap-3">
                                 <span class="text-2xl">✨</span>
                                 <div class="flex-grow">
-                                    <div class="font-bold text-sm text-slate-800">自訂專屬特別挑戰（推薦！）</div>
-                                    <div class="text-xs text-slate-500">想學吉他、畫速寫、冥想或做任何特別的事？自己寫！</div>
+                                    <div class="font-bold text-sm text-slate-800">自訂專屬特別挑戰（自由輸入）</div>
+                                    <div class="text-xs text-slate-500">想挑戰練吉他、畫一張速描、睡前冥想或寫程式？點此寫下你的目標！</div>
                                 </div>
                             </div>
                         </label>
                     </div>
 
-                    <!-- 點選自訂後展開的輸入框 -->
-                    <div id="custom-goal-wrapper" class="hidden mt-3 animate-slide-in">
+                    <!-- 自訂挑戰文字輸入框（勾選自訂選項時自動展開） -->
+                    <div id="custom-goal-box" class="hidden mt-3 animate-slide-in">
                         <input type="text" id="custom-goal-input" maxlength="25"
-                            placeholder="輸入你的特別挑戰，例如：每天練吉他 15 分鐘、畫一張速寫"
+                            placeholder="請輸入你的每日微挑戰（例如：每天練習吉他 15 分鐘）"
                             class="w-full px-4 py-3 rounded-xl border-2 border-amber-400 bg-amber-50/40 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none transition text-slate-800 font-bold text-sm">
+                        <p class="text-[11px] text-slate-500 mt-1">💡 建議設定「每天 15～20 分鐘可完成」的小目標，最容易連續堅持 5 天！</p>
                     </div>
-                </div>
                 </div>
 
                 <!-- 前測基準線快速評估 -->
@@ -365,35 +370,36 @@
                         </div>
                     </div>
 
-                    <!-- 卡片 B：高留存提醒工具列（行事曆通知 + 複製進度網址） -->
+                    <!-- 卡片 B：高留存提醒工具列（免下載直接開啟 Google / Apple 行事曆 + 複製進度網址） -->
                     <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-4">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
                                 <span>🔔</span>
-                                <span>防忘記神器：設定每日自動提醒</span>
+                                <span>防忘記神器：一鍵開啟手機行事曆提醒</span>
                             </h3>
                             <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">提高 3
                                 倍完成率</span>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">
-                            怕明天滑手機忘記回來打卡導致連續天數歸零？一鍵將「每日 21:00 打卡提醒」加入你的手機行事曆，讓系統準時提醒你！
+                            怕明天滑手機忘記回來打卡導致連續天數歸零？免下載檔案，直接一鍵跳轉行事曆，自動設定好<strong>每日 21:00 自動通知（連續 5 天）</strong>！
                         </p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             <button onclick="openGoogleCalendarReminder()"
                                 class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer shadow-sm">
                                 <span>📅</span>
-                                <span>開啟 Google 行事曆提醒</span>
+                                <span>開啟 Google 日曆提醒</span>
                             </button>
-                            <button onclick="copyProgressLink()"
-                                class="flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-300 font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer">
-                                <span>🔗</span>
-                                <span>複製專屬回訪書籤 / 進度連結</span>
+                            <button onclick="openAppleCalendarReminder()"
+                                class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 border border-slate-300 font-bold text-sm py-3 px-4 rounded-xl transition cursor-pointer">
+                                <span>🍎</span>
+                                <span>開啟 iPhone / Apple 行事曆</span>
                             </button>
                         </div>
-                        <div class="text-right">
-                            <button onclick="downloadCalendarICS()"
-                                class="text-[11px] text-slate-400 hover:text-slate-600 underline cursor-pointer">
-                                使用 iPhone 內建行事曆？點此下載 .ics 提醒檔
+                        <div class="pt-1">
+                            <button onclick="copyProgressLink()"
+                                class="w-full flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 border border-amber-300 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition cursor-pointer">
+                                <span>🔗</span>
+                                <span>複製專屬回訪書籤 / 進度連結</span>
                             </button>
                         </div>
                     </div>
@@ -435,23 +441,18 @@
 
                         <!-- 動態更新的同儕打卡訊息流 -->
                         <div class="space-y-2.5">
-                            <div class="flex items-center justify-between mb-2">
-                                <span
-                                    class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆（即時同步）</span>
-                                <div class="flex items-center justify-between mb-2">
-                                    <span
-                                        class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆</span>
-                                    <div class="flex items-center gap-2">
-                                        <span id="sync-status-badge" class="text-[10px] text-amber-400 font-medium">⏳
-                                            檢查連線...</span>
-                                        <button onclick="fetchRealPeersFromCloud(true)"
-                                            class="text-[10px] bg-white/10 hover:bg-white/20 text-white px-2 py-0.5 rounded-md cursor-pointer transition">🔄
-                                            刷新</button>
-                                    </div>
+                            <div class="flex items-center justify-between mb-2 gap-2">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="sync-status-badge" class="text-[10px] text-amber-400 font-medium">⏳
+                                        檢查連線...</span>
+                                    <button onclick="fetchRealPeersFromCloud(true)"
+                                        class="text-[10px] bg-white/10 hover:bg-white/20 text-white px-2 py-0.5 rounded-md cursor-pointer transition shrink-0">🔄
+                                        刷新</button>
                                 </div>
                             </div>
                             <div id="live-feed-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
-                                <!-- 由 JS 動態生成真實同步與模擬同儕打卡卡片 -->
+                                <!-- 由 JS 動態生成真實同步與 20 位模擬同儕打卡卡片 -->
                             </div>
                         </div>
                     </div>
@@ -570,7 +571,7 @@
                     <label for="reflection-input" class="block text-sm font-bold text-slate-800 mb-1.5">
                         3. 一句簡短心得（選填，可作為海報質性訪談引述）
                     </label>
-                    <input type="text" id="reflection-input" maxlength="80" placeholder="例如：看到別人都在打卡，本來想偷懶也立刻打開單字本！"
+                    <input type="text" id="reflection-input" maxlength="80" placeholder="例如：好無聊 or 好有趣 等等"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-xs sm:text-sm text-slate-800">
                 </div>
 
@@ -608,7 +609,7 @@
                 </div>
                 <div class="bg-white/10 rounded-xl p-3 text-xs text-slate-200">
                     今日完成目標：<br>
-                    <strong id="card-goal" class="text-amber-300 text-sm">每天背 15 個英文單字</strong>
+                    <strong id="card-goal" class="text-amber-300 text-sm">背 15 個英文單字</strong>
                 </div>
                 <div class="text-[11px] text-slate-400 pt-1">
                     「把怕落後的焦慮，轉化為每天進步 1% 的動力！」<br>
@@ -744,8 +745,8 @@
                     <div class="font-bold text-amber-400">Google Apps Script 雲端資料庫串接設定：</div>
                     <p>目前程式碼中的 <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">GOOGLE_SCRIPT_URL</code>
                         狀態為：<span id="script-status-label" class="font-bold text-rose-400">尚未填入網址（目前使用本機儲存模式）</span></p>
-                    <p class="text-slate-400">只要在 HTML 程式碼第 315 行貼上你的 Google Apps Script 網頁應用程式網址，所有網友的打卡數據就會即時自動寫入你的
-                        Google 試算表！</p>
+                    <p class="text-slate-400">只要在下方 JavaScript 設定區貼上你的 Google Apps Script 網頁應用程式網址（確認有部署 doGet 與 doPost
+                        並選「建立新版本」），所有裝置的打卡數據就會即時互通並寫入試算表！</p>
                 </div>
             </div>
         </div>
@@ -758,8 +759,8 @@
         /**
          * ============================================================================
          * 【研究者設定區】
-         * 若要將全台灣網友的打卡資料自動存進你的 Google 試算表，
-         * 請將部署好的 Google Apps Script 網址貼在下方雙引號內：
+         * 若要將全台灣網友的打卡資料自動存進你的 Google 試算表並即時同步，
+         * 請將部署好的 Google Apps Script 網址貼在下方雙引號內（結尾為 /exec）：
          * ============================================================================
          */
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuO2qIE7EdDZudOvv2gYWGRhh4T-UmZ7_VMW_0rJNn8VT_qN8Ut1eWYiCfJUdV5ye6Cw/exec";
@@ -792,7 +793,7 @@
             { name: "嘻嘻", goal: "背 15 個英文單字", streak: 4, time: "1 小時前" }
         ];
 
-        // 存放從雲端或跨分頁同步來的其他真實使用者紀錄
+        // 存放從雲端或跨分頁同步來的其他真實使用者紀錄（包含 A 組與 B 組所有真人）
         let syncedRealPeers = [];
 
         // 應用程式狀態物件
@@ -872,7 +873,7 @@
                 unlockResearcherButton(false);
             }
 
-            // 監聽同裝置不同分頁的真實打卡同步（方便現場展示兩個分頁即時互通）
+            // 監聽同裝置不同分頁的真實打卡同步
             window.addEventListener("storage", (event) => {
                 if (event.key === SHARED_PEERS_KEY && event.newValue) {
                     try {
@@ -887,11 +888,12 @@
             renderApp();
             startCountdownTimer();
             startLivePeerSimulation();
-            fetchRealPeersFromCloud();
-            setInterval(fetchRealPeersFromCloud, 10000);
+            fetchRealPeersFromCloud(false);
+
+            // 每 8 秒自動從雲端拉取最新名單（包含 A 組與 B 組所有真人打卡紀錄）
+            setInterval(() => fetchRealPeersFromCloud(false), 8000);
         }
 
-        // 從 Google Apps Script 雲端讀取其他真實參與者的最新打卡完成狀況
         // 從 Google Apps Script 雲端讀取其他真實參與者的最新打卡完成狀況
         async function fetchRealPeersFromCloud(isManual = false) {
             const badge = document.getElementById("sync-status-badge");
@@ -926,9 +928,9 @@
                     if (isManual) showToast(`已同步最新動態（雲端共 ${data.length} 筆紀錄）`, "success");
                 }
             } catch (err) {
-                console.warn("讀取雲端真實同儕進度失敗:", err);
+                console.warn("讀取雲端真實同儕進度失敗，目前使用本地快取與預設名單:", err);
                 if (badge) {
-                    badge.textContent = "⚠️ 雲端讀取受阻(請檢查權限)";
+                    badge.textContent = "⚠️ 雲端讀取受阻(請檢查doGet部署)";
                     badge.className = "text-[10px] text-rose-400 font-bold";
                 }
             }
@@ -946,16 +948,19 @@
             return `${Math.floor(diffHr / 24)} 天前`;
         }
 
-        // 處理參與者報名加入實驗（自動隨機 50% / 50% 分配 A 組或 B 組）
-        // 控制「自訂專屬微挑戰」輸入框顯示或隱藏
-        function toggleCustomGoalInput(show) {
-            const wrapper = document.getElementById("custom-goal-wrapper");
-            const input = document.getElementById("custom-goal-input");
-            if (show) {
-                wrapper.classList.remove("hidden");
-                input.focus();
+        // 切換「自訂專屬特別挑戰」輸入框顯示與焦點
+        function toggleCustomGoalInput() {
+            const customRadio = document.getElementById("custom-goal-radio");
+            const customBox = document.getElementById("custom-goal-box");
+            const customInput = document.getElementById("custom-goal-input");
+
+            if (customRadio && customRadio.checked) {
+                customBox.classList.remove("hidden");
+                customInput.required = true;
+                setTimeout(() => customInput.focus(), 50);
             } else {
-                wrapper.classList.add("hidden");
+                customBox.classList.add("hidden");
+                customInput.required = false;
             }
         }
 
@@ -972,12 +977,13 @@
             if (selectedGoal === "__CUSTOM__") {
                 const customText = document.getElementById("custom-goal-input").value.trim();
                 if (!customText) {
-                    showToast("請輸入你想挑戰的特別目標內容！", "warning");
+                    showToast("請輸入你的自訂專屬挑戰內容！", "warning");
                     document.getElementById("custom-goal-input").focus();
                     return;
                 }
                 selectedGoal = customText;
             }
+
             const baselineScore = document.querySelector('input[name="baselineProcrastination"]:checked').value;
 
             // 使用加密級隨機數或標準隨機數確保精準 50% / 50% 分組
@@ -1111,7 +1117,7 @@
             }
         }
 
-        // 渲染 B 組同儕動態牆（優先顯示真實同步的參與者 + 20 位預設同儕）
+        // 渲染 B 組同儕動態牆（優先顯示你 + 真實同步參與者[含A組與B組] + 20 位預設同儕）
         function renderLivePeerFeed() {
             const feedList = document.getElementById("live-feed-list");
             if (!feedList) return;
@@ -1134,7 +1140,7 @@
                 seenNames.add(appState.nickname);
             }
 
-            // 2. 加入其他真實使用者的完成狀況（從雲端或跨分頁同步取得）
+            // 2. 加入其他真實使用者的完成狀況（從雲端或跨分頁同步取得，包含 A 組與 B 組，不顯示組別防破梗）
             syncedRealPeers.forEach(peer => {
                 if (peer && peer.nickname && !seenNames.has(peer.nickname)) {
                     seenNames.add(peer.nickname);
@@ -1166,6 +1172,7 @@
                 countEl.textContent = 62 + combinedFeed.length;
             }
 
+            // 把所有同儕一張一張畫到動態牆上
             combinedFeed.forEach(item => {
                 const card = document.createElement("div");
                 if (item.isSelf) {
@@ -1227,7 +1234,7 @@
                 if (appState.isJoined && appState.group === "B") {
                     const countEl = document.getElementById("live-peer-count");
                     if (countEl) {
-                        const current = parseInt(countEl.textContent, 10) || 68;
+                        const current = parseInt(countEl.textContent, 10) || 82;
                         if (Math.random() > 0.6) {
                             countEl.textContent = current + 1;
                         }
@@ -1255,7 +1262,7 @@
             document.getElementById("checkin-modal").classList.add("hidden");
         }
 
-        // 提交每日打卡與微型問卷（完整傳送 timestamp, nickname, group, goal, day, motivationScore, pressureScore, reflection）
+        // 提交每日打卡與微型問卷
         async function submitDailyCheckin(event) {
             event.preventDefault();
             const motivationScore = Number(document.querySelector('input[name="motivationScore"]:checked').value);
@@ -1281,13 +1288,13 @@
             appState.logs.push(record);
             saveState();
 
-            // 同步寫入本地共享清單（讓同一瀏覽器的其他分頁或後續測試者即時看到）
+            // 同步寫入本地共享清單
             syncedRealPeers = [record, ...syncedRealPeers.filter(p => p.nickname !== record.nickname)];
             try {
                 localStorage.setItem(SHARED_PEERS_KEY, JSON.stringify(syncedRealPeers));
             } catch (e) { }
 
-            // 若有設定 Google Apps Script URL，則背景傳送至 Google 試算表並重新抓取最新真人名單
+            // 若有設定 Google Apps Script URL，則傳送至 Google 試算表並立即刷新雲端名單
             if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim() !== "") {
                 try {
                     await fetch(GOOGLE_SCRIPT_URL.trim(), {
@@ -1296,7 +1303,7 @@
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify(record)
                     });
-                    setTimeout(fetchRealPeersFromCloud, 1500);
+                    setTimeout(() => fetchRealPeersFromCloud(false), 1200);
                 } catch (err) {
                     console.error("傳送至 Google Sheets 失敗:", err);
                 }
@@ -1308,14 +1315,16 @@
             renderApp();
         }
 
-        // 直接開啟 Google 日曆新增「每日 21:00 重複 5 天」提醒（免下載檔案）
+        // ==========================================
+        // 免下載直接開啟行事曆提醒（Google 日曆 & Apple iOS 行事曆）
+        // ==========================================
         function openGoogleCalendarReminder() {
             const now = new Date();
             const year = now.getFullYear();
             const month = String(now.getMonth() + 1).padStart(2, '0');
             const day = String(now.getDate()).padStart(2, '0');
 
-            // 設定今天晚上 21:00 ~ 21:15
+            // 設定今天晚上 21:00 ~ 21:15，並重複 5 天
             const startStr = `${year}${month}${day}T210000`;
             const endStr = `${year}${month}${day}T211500`;
 
@@ -1326,10 +1335,10 @@
             const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${endStr}&details=${details}&recur=${recur}`;
 
             window.open(googleCalUrl, "_blank", "noopener,noreferrer");
-            showToast("📅 已開啟 Google 日曆！請點擊右上角「儲存」完成提醒設定", "success");
-        }// 一鍵下載每日 21:00 手機行事曆提醒 (.ics 檔案)
-        // 直接自動開啟 Apple 行事曆（iPhone / Mac 專用，免下載檔案）
-        function downloadCalendarICS() {
+            showToast("📅 已開啟 Google 日曆！請點擊「儲存」完成每日 21:00 提醒", "success");
+        }
+
+        function openAppleCalendarReminder() {
             const now = new Date();
             const year = now.getFullYear();
             const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -1356,7 +1365,7 @@
                 "END:VCALENDAR"
             ].join("\r\n");
 
-            // 使用 Data URI 直接導向（不設 download 屬性），iOS Safari 就會直接自動開啟 Apple 行事曆 App
+            // 使用 Data URI 直接導向（不加 download 屬性），iOS Safari 會直接自動彈出 Apple 行事曆新增視窗
             const dataUri = "data:text/calendar;charset=utf-8," + encodeURIComponent(icsContent);
             window.location.href = dataUri;
 
@@ -1430,7 +1439,7 @@
 
             const statusLabel = document.getElementById("script-status-label");
             if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.trim() !== "") {
-                statusLabel.textContent = "已成功連線至 Google Apps Script 雲端試算表 ✅";
+                statusLabel.textContent = "已填入 Google Apps Script 網址 ✅";
                 statusLabel.className = "font-bold text-emerald-400";
             }
 
@@ -1457,10 +1466,9 @@
         // 一鍵切換 A/B 組視角（方便在評審面前展示介面差異）
         function switchGroupPerspective(targetGroup) {
             if (!appState.isJoined) {
-                // 若尚未報名，自動建立展示用帳號直接進入儀表板
                 appState.isJoined = true;
                 appState.nickname = "評審展示模式";
-                appState.goal = "每天背 15 個英文單字";
+                appState.goal = "背 15 個英文單字";
             }
             appState.group = targetGroup;
             saveState();
