@@ -1365,13 +1365,14 @@
                 "END:VCALENDAR"
             ].join("\r\n");
 
-            // 使用 Data URI 直接導向（不加 download 屬性），iOS Safari 會直接自動彈出 Apple 行事曆新增視窗
-            const dataUri = "data:text/calendar;charset=utf-8," + encodeURIComponent(icsContent);
-            window.location.href = dataUri;
+            // 改用 Blob URL 取代 data: URI，避免被新版 iOS Safari 擋掉
+            const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+            const blobUrl = URL.createObjectURL(blob);
+            window.location.assign(blobUrl);
 
-            showToast("🍎 正在自動開啟 Apple 行事曆！請點右上角「加入」完成提醒", "success");
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            showToast("🍎 正在開啟 Apple 行事曆！若無反應請點右上角用 Safari 開啟", "success");
         }
-
         // 複製專屬進度網址（符合 iframe 環境相容的 execCommand 備援）
         function copyProgressLink() {
             const shareText = `我正在參加復興實驗高中「The Bright Side of FOMO」5天微挑戰（目標：${appState.goal}）！一起來把怕落後變成成長動力：${window.location.href}`;
