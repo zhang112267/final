@@ -438,8 +438,17 @@
                             <div class="flex items-center justify-between mb-2">
                                 <span
                                     class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆（即時同步）</span>
-                                <span id="sync-status-badge" class="text-[10px] text-emerald-400 font-medium">●
-                                    即時連線中</span>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span
+                                        class="text-xs font-bold text-slate-400 uppercase tracking-wider">同儕即時打卡動態牆</span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="sync-status-badge" class="text-[10px] text-amber-400 font-medium">⏳
+                                            檢查連線...</span>
+                                        <button onclick="fetchRealPeersFromCloud(true)"
+                                            class="text-[10px] bg-white/10 hover:bg-white/20 text-white px-2 py-0.5 rounded-md cursor-pointer transition">🔄
+                                            刷新</button>
+                                    </div>
+                                </div>
                             </div>
                             <div id="live-feed-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
                                 <!-- 由 JS 動態生成真實同步與模擬同儕打卡卡片 -->
@@ -753,7 +762,7 @@
          * 請將部署好的 Google Apps Script 網址貼在下方雙引號內：
          * ============================================================================
          */
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycDRwHFTHygMpibiPT5vn_vPft4E2ecqRFIGwa0vFIjuROcutgiYF9pS8w9JxACwfA/exec";
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuO2qIE7EdDZudOvv2gYWGRhh4T-UmZ7_VMW_0rJNn8VT_qN8Ut1eWYiCfJUdV5ye6Cw/exec";
 
         // 應用程式本地儲存 Key
         const STORAGE_KEY = "fuhsing_fomo_experiment_v2";
@@ -879,25 +888,49 @@
             startCountdownTimer();
             startLivePeerSimulation();
             fetchRealPeersFromCloud();
+            setInterval(fetchRealPeersFromCloud, 10000);
         }
 
         // 從 Google Apps Script 雲端讀取其他真實參與者的最新打卡完成狀況
-        async function fetchRealPeersFromCloud() {
-            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.trim() === "") return;
+        // 從 Google Apps Script 雲端讀取其他真實參與者的最新打卡完成狀況
+        async function fetchRealPeersFromCloud(isManual = false) {
+            const badge = document.getElementById("sync-status-badge");
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.trim() === "") {
+                if (badge) {
+                    badge.textContent = "⚠️ 尚未填入試算表網址";
+                    badge.className = "text-[10px] text-rose-400 font-bold";
+                }
+                return;
+            }
+
             try {
-                const response = await fetch(GOOGLE_SCRIPT_URL);
-                if (response.ok) {
-                    const data = await response.json();
-                    if (Array.isArray(data)) {
-                        syncedRealPeers = data;
-                        localStorage.setItem(SHARED_PEERS_KEY, JSON.stringify(syncedRealPeers));
-                        if (appState.isJoined && appState.group === "B") {
-                            renderLivePeerFeed();
-                        }
+                if (badge && isManual) badge.textContent = "⏳ 同步中...";
+                const sep = GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?";
+                const url = `${GOOGLE_SCRIPT_URL.trim()}${sep}t=${Date.now()}`;
+                const response = await fetch(url, { method: "GET", redirect: "follow" });
+
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                const text = await response.text();
+                const data = JSON.parse(text);
+
+                if (Array.isArray(data)) {
+                    syncedRealPeers = data;
+                    localStorage.setItem(SHARED_PEERS_KEY, JSON.stringify(syncedRealPeers));
+                    if (badge) {
+                        badge.textContent = `● 已同步 ${data.length} 筆雲端紀錄`;
+                        badge.className = "text-[10px] text-emerald-400 font-bold";
                     }
+                    if (appState.isJoined && appState.group === "B") {
+                        renderLivePeerFeed();
+                    }
+                    if (isManual) showToast(`已同步最新動態（雲端共 ${data.length} 筆紀錄）`, "success");
                 }
             } catch (err) {
-                console.warn("讀取雲端真實同儕進度失敗，目前使用本地快取與預設名單:", err);
+                console.warn("讀取雲端真實同儕進度失敗:", err);
+                if (badge) {
+                    badge.textContent = "⚠️ 雲端讀取受阻(請檢查權限)";
+                    badge.className = "text-[10px] text-rose-400 font-bold";
+                }
             }
         }
 
