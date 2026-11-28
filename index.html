@@ -1118,6 +1118,7 @@
         }
 
         // 渲染 B 組同儕動態牆（優先顯示你 + 真實同步參與者[含A組與B組] + 20 位預設同儕）
+        // 渲染 B 組同儕動態牆（優先顯示你 + 真實同步參與者[含A組與B組] + 20 位預設同儕）
         function renderLivePeerFeed() {
             const feedList = document.getElementById("live-feed-list");
             if (!feedList) return;
@@ -1127,13 +1128,17 @@
             const combinedFeed = [];
             const seenNames = new Set();
 
-            // 1. 若目前使用者今日已打卡，置頂顯示在第一筆
+            // 1. 若目前使用者今日已打卡，置頂顯示在第一筆（動態計算距離打卡過了幾分鐘）
             if (appState.completedDays.includes(todayStr)) {
+                const latestSelfLog = appState.logs[appState.logs.length - 1];
+                const selfTimeText = (latestSelfLog && latestSelfLog.timestamp)
+                    ? formatRelativeTime(latestSelfLog.timestamp)
+                    : "剛剛";
                 combinedFeed.push({
                     name: `${appState.nickname} (你)`,
                     goal: appState.goal,
                     streak: appState.completedDays.length,
-                    time: "剛剛",
+                    time: selfTimeText,
                     isSelf: true,
                     isReal: true
                 });
@@ -1229,9 +1234,11 @@
         }
 
         // 模擬同儕人數微幅跳動（增強 B 組即時感）
+        // 模擬同儕人數微幅跳動（增強 B 組即時感）並定時刷新動態牆相對時間
         function startLivePeerSimulation() {
             setInterval(() => {
                 if (appState.isJoined && appState.group === "B") {
+                    renderLivePeerFeed();
                     const countEl = document.getElementById("live-peer-count");
                     if (countEl) {
                         const current = parseInt(countEl.textContent, 10) || 82;
@@ -1373,6 +1380,7 @@
             setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
             showToast("🍎 正在開啟 Apple 行事曆！若無反應請點右上角用 Safari 開啟", "success");
         }
+
         // 複製專屬進度網址（符合 iframe 環境相容的 execCommand 備援）
         function copyProgressLink() {
             const shareText = `我正在參加復興實驗高中「The Bright Side of FOMO」5天微挑戰（目標：${appState.goal}）！一起來把怕落後變成成長動力：${window.location.href}`;
