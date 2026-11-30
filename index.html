@@ -1119,6 +1119,16 @@
 
         // 渲染 B 組同儕動態牆（優先顯示你 + 真實同步參與者[含A組與B組] + 20 位預設同儕）
         // 渲染 B 組同儕動態牆（優先顯示你 + 真實同步參與者[含A組與B組] + 20 位預設同儕）
+        // 1. 新增這段防 XSS 跳脫函式（放在 renderLivePeerFeed 上方）
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
         function renderLivePeerFeed() {
             const feedList = document.getElementById("live-feed-list");
             if (!feedList) return;
@@ -1192,17 +1202,27 @@
                     ? `<span class="ml-1.5 inline-block px-1.5 py-0.2 bg-emerald-500/30 text-emerald-300 rounded text-[10px] font-bold">真人同步</span>`
                     : "";
 
+                const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[c]));
+
+                const safeName = esc(item.name);
+                const safeGoal = esc(item.goal);
+                const safeAvatar = esc(String(item.name).slice(0, 1));
+                const safeStreak = esc(Math.min(5, Math.max(1, Number(item.streak) || 1)));
+                const safeTime = esc(item.time);
+
                 card.innerHTML = `
                     <div class="flex items-center gap-2.5 min-w-0">
                         <div class="w-8 h-8 rounded-full ${item.isSelf ? 'bg-amber-500 text-slate-900' : (item.isReal ? 'bg-emerald-500 text-slate-900' : 'bg-slate-700 text-amber-300')} font-black text-xs flex items-center justify-center shrink-0">
-                            ${item.name.slice(0, 1)}
+                            ${safeAvatar}
                         </div>
                         <div class="truncate">
                             <div class="text-xs font-bold text-white truncate">
-                                ${item.name}${realBadge} <span class="font-normal text-slate-300">完成了「${item.goal}」</span>
+                                ${safeName}${realBadge} <span class="font-normal text-slate-300">完成了「${safeGoal}」</span>
                             </div>
                             <div class="text-[11px] text-amber-300 mt-0.5">
-                                🔥 連續第 ${item.streak} 天 • <span class="text-slate-400">${item.time}</span>
+                                🔥 連續第 ${safeStreak} 天 • <span class="text-slate-400">${safeTime}</span>
                             </div>
                         </div>
                     </div>
